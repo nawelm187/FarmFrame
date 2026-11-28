@@ -21,7 +21,7 @@ Sin esto, el enlace del correo no te devuelve a la app. En **Providers** deja **
 ## 4. Desplegar las funciones
 Sigue `docs/DEPLOY_FUNCTIONS.md`, cambiando el identificador del proyecto por el nuevo:
 - `worldstate` y `market`: **sin** verificación de JWT (desactiva "Enforce JWT verification").
-- `build-analysis`: **con** verificación de JWT. Necesita el secreto `ANTHROPIC_API_KEY` (**Edge Functions**, **Secrets**); opcionales `AI_DAILY_PER_USER` (por defecto 10) y `AI_DAILY_GLOBAL` (200). Es opcional: sin la clave solo falla el botón de IA. Sin el SQL del paso 2 la IA **se niega a responder** (no hay cuota), a propósito.
+- `build-analysis`: verificación de JWT **activada** (si una persona con sesión recibe «401 Invalid JWT», desactívala: la función ya comprueba la sesión por su cuenta). Necesita el secreto `ANTHROPIC_API_KEY` (**Edge Functions**, **Secrets**); opcionales `AI_DAILY_PER_USER` (por defecto 10) y `AI_DAILY_GLOBAL` (200). Es opcional: sin la clave solo falla el botón de IA. Sin el SQL del paso 2 la IA **se niega a responder** (no hay cuota), a propósito.
 - Si usas otro dominio: secreto `ALLOWED_ORIGINS` con tu dirección (varias, separadas por comas).
 Prueba abriendo `https://TU-PROYECTO.supabase.co/functions/v1/worldstate`: debe mostrar fisuras en JSON.
 
@@ -31,16 +31,19 @@ Antes: en el panel, **Database, Extensions**, activa **pg_cron** (purga nocturna
 En GitHub, repo **Settings**, **Secrets and variables**, **Actions**, pestaña **Variables**, crea:
 - `SUPABASE_URL` = la Project URL
 - `SUPABASE_KEY` = la publishable key
-Luego **Actions**, **Deploy**, **Run workflow**. (Desde la v0.116 el despliegue lee esas variables; si no existen, usa el proyecto antiguo que está en `src/lib/config.ts`.)
+Luego **Actions**, **Deploy**, **Run workflow**. (Desde la v0.116 el despliegue lee esas variables. **Si no existen, la web arranca sin cuentas, sin sincronización y sin IA** (la dirección del proyecto ya no está en el código).)
 
 ## 6. Que no se vuelva a pausar
 El workflow `Keep Supabase awake` (`.github/workflows/keepalive.yml`) hace una petición a la base de datos cada 2 días usando las mismas dos variables. Ejecútalo una vez a mano (**Actions**, **Keep Supabase awake**, **Run workflow**): debe terminar en verde con `HTTP 200`. Dos avisos: GitHub apaga los workflows programados tras 60 días sin actividad en el repositorio (vuelve a ejecutarlo a mano), y la única garantía total es el plan Pro.
 
 ## 6 bis. Ajustes de seguridad en el panel
-Siguen la lista de `docs/SEGURIDAD.md` (contraseña mínima de 10, confirmar correo, direcciones permitidas, verificación en dos pasos, límite de gasto en Anthropic). **No actives CAPTCHA todavía**: la app no envía el token y el registro fallaría.
+Siguen la lista de `docs/SEGURIDAD.md` (contraseña mínima de 12, confirmar correo, direcciones permitidas, verificación en dos pasos, límite de gasto en Anthropic). **No actives CAPTCHA todavía**: la app no envía el token y el registro fallaría.
 
 ## 7. Comprobar
 1. Abre la web, **Data sources**, **Check all now**: Supabase, fisuras y market deben pasar a **OK**.
 2. Crea una cuenta o inicia sesión, marca algo y entra desde otro navegador: debe aparecer lo mismo.
 3. Ejecuta `node tools/security-smoke.mjs https://TU-PROYECTO.supabase.co TU_CLAVE_PUBLICA` y mándame `reporte-seguridad.txt`: debe decir «All checks passed».
 4. Los datos de cuentas del proyecto anterior no pasan solos al nuevo: quien tenga progreso guardado en su navegador lo recupera al iniciar sesión (se sube desde el dispositivo), o desde el archivo exportado en **Profile**.
+
+## Si Supabase te ofrece las claves nuevas
+Las claves nuevas se llaman **publishable** (`sb_publishable_…`, la que va en `SUPABASE_KEY`) y **secret** (`sb_secret_…`, nunca fuera del servidor). La función de IA ya acepta la clave secreta nueva (la lee de `SUPABASE_SECRET_KEYS`, que Supabase inyecta sola) o, si aún usas las antiguas, `SUPABASE_SERVICE_ROLE_KEY`. **No desactives las claves antiguas hasta haber redesplegado `build-analysis`.** Guía completa para principiantes: `docs/TUTORIAL_SUPABASE_PRINCIPIANTES.md`.

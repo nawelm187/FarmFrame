@@ -1,0 +1,32 @@
+Security smoke test 2026-11-18T04:26:14.912Z
+https://ibhhtmbgdksriyaecclg.supabase.co
+
+OK   a stranger cannot read user_state  (got 401 {"code":"42501","details":null,"hint":"Grant the required pr)
+OK   a stranger cannot write user_state  (got 401 {"code":"42501","details":null,"hint":"Grant the required pr)
+OK   a stranger cannot read the reports  (got 401 {"code":"42501","details":null,"hint":"Grant the required pr)
+OK   a stranger cannot read the AI quota table  (got 401 {"code":"42501","details":null,"hint":"Grant the required pr)
+OK   a stranger cannot call the quota function  (got 401 {"code":"42501","details":null,"hint":null,"message":"permis)
+OK   an oversized report is refused  (got 400)
+OK   a normal report is accepted  (got 201 )
+OK   a stranger cannot call my_account_state  (got 401 {"code":"42501","details":null,"hint":null,"messag)
+OK   a stranger cannot call request_account_deletion  (got 401 {"code":"42501","details":null,"hint":null,"messag)
+OK   a stranger cannot call restore_account  (got 401 {"code":"42501","details":null,"hint":null,"messag)
+OK   a stranger cannot call erase_my_account  (got 401 {"code":"42501","details":null,"hint":null,"messag)
+OK   a stranger cannot call admin_stats  (got 401 {"code":"42501","details":null,"hint":null,"messag)
+OK   a stranger cannot call purge_due_accounts  (got 401 {"code":"42501","details":null,"hint":null,"messag)
+OK   a stranger cannot call account_active  (got 401 {"code":"42501","details":null,"hint":null,"messag)
+OK   a stranger cannot read presence  (got 401 {"code":"42501","details":null,"hint":"Grant the r)
+OK   a stranger cannot read account_events  (got 401 {"code":"42501","details":null,"hint":"Grant the r)
+OK   a stranger cannot read account_status  (got 401 {"code":"42501","details":null,"hint":"Grant the r)
+OK   a stranger cannot read admins  (got 401 {"code":"42501","details":null,"hint":"Grant the r)
+OK   a stranger cannot read daily_peak  (got 401 {"code":"42501","details":null,"hint":"Grant the r)
+OK   a stranger can send the visitor heartbeat  (got 204)
+OK   a malformed heartbeat is refused  (got 400)
+OK   market refuses a foreign website  (got 403)
+WARN worldstate refuses a foreign website  (the function is not deployed: got 404)
+OK   market refuses a path in the slug  (got 400)
+OK   market answers your own site  (got 200)
+OK   build-analysis refuses a request without a signed-in user  (got 401 {"error":"login required","code":"login_required"})
+OK   build-analysis refuses a foreign website  (got 403)
+
+No holes found, but 1 function(s) are not deployed.

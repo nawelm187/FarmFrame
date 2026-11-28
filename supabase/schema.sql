@@ -151,6 +151,8 @@ grant execute on function public.purge_due_accounts() to service_role;
 do $$ begin
   if exists (select 1 from pg_extension where extname = 'pg_cron') then
     perform cron.schedule('farmframe-purge', '17 3 * * *', 'select public.purge_due_accounts()');
+    -- pg_cron keeps every run in cron.job_run_details and never cleans it: keep one week.
+    perform cron.schedule('farmframe-clean-cron-log', '43 3 * * *', $c$delete from cron.job_run_details where end_time < now() - interval '7 days'$c$);
   end if;
 end $$;
 

@@ -1,0 +1,89 @@
+{
+  "name": "FarmFrame",
+  "short_name": "FarmFrame",
+  "description": "Unofficial fan-made Warframe planning and farming companion.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0F1419",
+  "theme_color": "#0F1419",
+  "categories": [
+    "games",
+    "utilities"
+  ],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "My builds",
+      "short_name": "Builds",
+      "description": "Open the build editor",
+      "url": "./#/builds",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Baro Ki'Teer",
+      "short_name": "Baro",
+      "description": "See Baro's visit and stock",
+      "url": "./#/rotations",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Assistant",
+      "short_name": "Assistant",
+      "description": "Ask FarmFrame in plain words",
+      "url": "./#/assistant",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Fissures",
+      "short_name": "Fissures",
+      "description": "Void fissures right now",
+      "url": "./#/fissures",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+FarmFrame data report 2026-11-18T04:14:30.534Z
+
+## Warframes.json: 123 items
+   aura           string:114 undefined:8 array:1
+   polarities     array:122 undefined:1
+   components     array:120 undefined:3
+   imageName      string:122 undefined:1
+   isPrime        boolean:123
+   vaulted        undefined:71 boolean:52
+   masteryReq     number:122 undefined:1
+   aura values    aura, madurai, naramon, vazarin, zenurik
+   frames with a LIST as aura: Jade
+
+## Melee.json: 270 items
+   stancePolarity string:225 undefined:45
+   polarities     undefined:116 array:154
+   components     array:234 undefined:36
+   imageName      string:270
+   stancePolarity values madurai, naramon, unairu, universal, vazarin, zenurik
+
+## Primary.json: 197 items
+   polarities     array:143 undefined:54
+   components     array:167 undefined:30
+   imageName      string:197
+
+## Mods.json: 1809 items
+   polarity       string:1790 undefined:19
+   rarity         string:1790 undefined:19
+   baseDrain      number:1790 undefined:19
+   fusionLimit    number:1790 undefined:19
+   compatName     string:1586 undefined:223
+   type           string:1809
+   levelStats     array:1625 undefined:184
+   description    undefined:1667 string:142
+   imageName      string:1809
+   isUtility      undefined:1614 boolean:195
+   polarity values aura, madurai, naramon, penjaga, umbra, unairu, universal, vazarin, zenurik
+   rarity values   Common, Legendary, Rare, Uncommon
+   compatName       Elytron,  Itzal,  Odonata, ANY, AURA, AX-52, Ack & Brunt, Acrid, Adarza Kavat, Akbronco Prime, Akjagara, Akstiletto Prime, Amanata, Archgun, Archmelee, Archwing, Argonak, Ash, Assault Rifle, Assault Saw, Athodai, Atlas, BEAST, Ballistica, Banshee, Baruuk, Basmu, Battacor, Bayonet, Blade And Whip, Bolto, Bow, Bronco, Burston, Burston Prime, COMPANION, Caliban, Carrier, Catabolyst, Chesa Kubrow
+   type values     Arch-Gun Mod, Arch-Gun Riven Mod, Arch-Melee Mod, Archwing Mod, Companion Mod, Companion Weapon Riven Mod, Focus Way, K-Drive Mod, Kitgun Riven Mod, Melee Mod, Melee Riven Mod, Mod Set Mod, Necramech Mod, Parazon Mod, Peculiar Mod, Pistol Riven Mod, Plexus Mod, Posture Mod, Primary Mod, Railjack Mod, Rifle Riven Mod, Secondary Mod, Shotgun Mod, Shotgun Riven Mod, Stance Mod, Tektolyst Artifact Mod, Transmutation Mod, Warframe Mod, Zaw Riven Mod

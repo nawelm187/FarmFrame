@@ -1,0 +1,33 @@
+FarmFrame report 2026-11-18T04:11:32.575Z
+version 0.128.0
+node v24.21.0 | npm 12.2.2 | win32
+git 
+
+## OK   npm ci (71 s)
+   npm warn install-scripts 1 package had install scripts blocked because they are not covered by allowScripts:
+   npm warn install-scripts   esbuild@0.21.5 (postinstall: node install.js)
+   npm warn install-scripts
+   npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+
+## OK   typecheck (25 s)
+
+## OK   audit (packages that ship to visitors) (3 s)
+   React Router: Arbitrary Constructor Injection via deserializeErrors() in React Router SSR Hydration - https://github.com/advisories/GHSA-337j-9hxr-rhxg
+
+## OK   tests (31 s)
+    [32m✓[39m src/lib/modCompare.test.ts [2m([22m[2m2 tests[22m[2m)[22m[90m 12[2mms[22m[39m
+    [32m✓[39m src/lib/vendorSources.test.ts [2m([22m[2m2 tests[22m[2m)[22m[90m 62[2mms[22m[39m
+    [32m✓[39m src/data/vendors.test.ts [2m([22m[2m3 tests[22m[2m)[22m[90m 13[2mms[22m[39m
+    [32m✓[39m src/lib/track.test.ts [2m([22m[2m2 tests[22m[2m)[22m[90m 12[2mms[22m[39m
+    [32m✓[39m src/lib/partNote.test.ts [2m([22m[2m3 tests[22m[2m)[22m[90m 9[2mms[22m[39m
+   [2m Test Files [22m [1m[32m85 passed[39m[22m[90m (85)[39m
+   [2m      Tests [22m [1m[32m449 passed[39m[22m[90m (449)[39m
+   [2m   Duration [22m 28.30s[2m (transform 4.16s, setup 0ms, collect 9.41s, tests 5.56s, environment 52ms, prepare 28.67s)[22m
+
+## OK   build (27 s)
+   [32m✓[39m 402 modules transformed.
+   [32m✓ built in 25.39s[39m
+   - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+
+## OK   Content Security Policy in dist/index.html
+

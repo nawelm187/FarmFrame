@@ -14,6 +14,7 @@ Medido el 2026-11-10 en el entorno de Claude (chat). Sirve para saber a quién l
 |---|---|---|
 | `npm run test:offline` | Ejecuta **todas** las pruebas (78 archivos, 403 pruebas) con un sustituto de vitest y esbuild | No es vitest: la referencia sigue siendo `npm test` |
 | `npm run render:offline` | **Compila la app real y la abre en Chromium** a 320, 390, 768 y 1280 px en 15 pantallas con datos de prueba; avisa de desbordes horizontales, errores y pantallas de fallo, y guarda capturas. `npm run render:offline -- sweep 320,768,1280` recorre **todas** las rutas (41). Tarda unos 4 minutos por cada dos anchos: se lanza en segundo plano | Datos **sintéticos** (`fixtures.mjs`); React 19 en vez de 18; solo Chromium; sin red real |
+| `A11Y=1 node tools/offline/render.mjs sweep 390` (en Windows: `set A11Y=1` antes) | Revisión de accesibilidad automática de todas las rutas: nombres de controles, etiquetas, `alt`, ids duplicados, títulos, tamaño táctil y contraste | No sustituye a una persona con lector de pantalla; el contraste sobre degradados e imágenes no se mide |
 | `npm run typecheck:offline` | Tipos con React, router y Supabase declarados como `any` | Débil: no ve errores de tipos de React; la referencia es `npm run typecheck` |
 
 Los sustitutos (`vite-lite.mjs`, `shims/`) imitan `import.meta.glob`, `import.meta.env`, `react-router-dom` (solo lo que usa FarmFrame), `@supabase/supabase-js` (sin sesión) y las fuentes. Si el proyecto empieza a usar otra función de esos paquetes, el sustituto fallará y habrá que ampliarlo.

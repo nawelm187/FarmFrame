@@ -24,7 +24,7 @@ Leyenda: **Ejecutado** = lo corrí aquí con pruebas. **Leído** = lo revisé l�
 | Autenticar y autorizar (401 / 403) | Cumple | Funciones privadas exigen sesión (401), rechazan cuentas anónimas, y borrar cuenta exige escribir tu correo. Orígenes no permitidos: 403. **Ejecutado** |
 | Permisos en cada endpoint: ¿es tuyo? | Cumple | `user_state`: 4 políticas «own», solo rol `authenticated`. `data_reports`: solo insertar. `ai_usage` y `ai_take`: solo el servidor. las funciones de cuenta (`request_account_deletion`, `restore_account`, `erase_my_account`) actúan siempre sobre `auth.uid()` (el dueño del token), nunca sobre un id enviado, y las destructivas exigen escribir tu correo. **Leído** |
 | Secretos en variables de entorno | Cumple | Clave de Anthropic y service role solo en secretos de Supabase. En el repo solo la clave pública (publishable), que es pública por diseño. Búsqueda de claves, tokens y `.env`: nada. |
-| Contraseñas con hash | Cumple | Las gestiona Supabase Auth; la app nunca las toca. Mínimo del cliente subido de 6 a 10 (falta el ajuste del servidor, ver abajo). |
+| Contraseñas con hash | Cumple | Las gestiona Supabase Auth; la app nunca las toca. Mínimo del cliente subido de 6 a 10 y, en la v0.130, a **12** (falta el ajuste del servidor, ver abajo). |
 | Consultas parametrizadas | Cumple | La app usa la API de Supabase; el SQL nuevo no concatena texto. |
 | Códigos HTTP correctos y errores con formato fijo | Cumple | 400/401/403/405/429/502/503 con `{ "error": "…" }` y mensajes fijos; ningún error del origen llega al navegador. **Ejecutado** |
 | CORS solo para los orígenes necesarios | Corregido | `market` y `worldstate` respondían `*`. Ahora solo tu sitio y `localhost`. **Ejecutado** |
@@ -40,7 +40,7 @@ Leyenda: **Ejecutado** = lo corrí aquí con pruebas. **Leído** = lo revisé l�
 | **Media** | `market` y `worldstate`: abiertas al mundo (`*`), sin límite: cualquiera podía usarlas para martillar a terceros a tu nombre o gastar tu cuota de funciones. | Solo orígenes permitidos, límite por dirección (mejor esfuerzo), solo GET, tope de respuesta. **Ejecutado** |
 | **Media** | `data_reports`: cualquiera podía inundarla de filas y llenar la base. | Tope de 100 informes por hora en total (disparador con permisos del dueño). **Leído** |
 | **Media** | Sin Content Security Policy. Si alguna vez entrara un XSS, podría robar la sesión. | CSP en el `<head>` del build: scripts solo propios (el script de arranque por hash calculado al compilar), conexiones solo a los orígenes que la app usa. Comprobada en Chromium en 41 rutas, y comprobado que **sí detecta** una violación. **Ejecutado** |
-| **Media** | Contraseña mínima de 6 caracteres. | 10 en los formularios. Falta el ajuste del servidor (abajo). |
+| **Media** | Contraseña mínima de 6 caracteres. | 12 en los formularios (v0.130). Falta el ajuste del servidor (abajo). |
 | **Media** | No había forma de borrar la cuenta ni los datos. | Perfil: borrado programado (cuenta cerrada, recuperable 30 días) o inmediato. Se hace con funciones SQL que usan el token de la persona, **sin función de servidor con clave de servicio** (menos superficie de ataque). **Leído** (SQL); la pantalla no se puede probar sin sesión real. |
 | Baja | `build-analysis` guardaba el CORS en una variable global (podía mezclar peticiones simultáneas) y limitaba el cuerpo solo por `content-length`. | CORS por petición y lectura del cuerpo con tope. **Ejecutado** |
 | Baja | `updated_at` lo ponía el cliente. | Lo pone el servidor (disparador). **Leído** |
@@ -68,7 +68,7 @@ Lo que no se puede: ocultar la dirección y la clave pública de quien inspeccio
 
 ## Lo que solo se puede hacer en el panel (Manual)
 1. **Ejecutar `supabase/schema.sql`** (se puede repetir sin problema), activar `pg_cron`, añadirte a `admins` y **redesplegar las 3 funciones** (`market`, `worldstate`, `build-analysis`) (`SUPABASE_DESDE_CERO.md`).
-2. **Authentication, método Email:** longitud mínima de contraseña 10 y exigir mayúsculas, minúsculas y números; confirmar correo activado. Los nombres exactos pueden variar según la versión del panel.
+2. **Authentication, método Email:** longitud mínima de contraseña **12** y exigir mayúsculas, minúsculas y números; confirmar correo activado. Los nombres exactos pueden variar según la versión del panel.
 3. **Authentication, URL Configuration:** Site URL y Redirect URLs solo con tu sitio.
 4. **Secretos de la función IA:** `ANTHROPIC_API_KEY` (obligatorio), `AI_DAILY_PER_USER`, `AI_DAILY_GLOBAL`, `ALLOWED_ORIGINS` si usas otro dominio.
 5. **Límite de gasto en la consola de Anthropic.** Es tu última defensa si algo falla.

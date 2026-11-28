@@ -123,8 +123,38 @@ describe("build-analysis (AI)", () => {
     reset(); net = goodNet(); await post('{"build":{"a":1},"lang":"es"}'); expect(JSON.parse(calls.find(c => c.url.startsWith("https://api.anthropic.com")).init.body).system).toContain("Spanish");
     reset(); net = goodNet({ ai: new Response("internal secret detail", { status: 500 }) }); r = await post('{"build":{"a":1}}'); expect(r.status).toBe(502); expect(await r.text()).not.toContain("secret");
   });
+  it("uses the new secret key when Supabase provides it: on the apikey header only, never as a Bearer token", async () => {
+    reset(); env.SUPABASE_SECRET_KEYS = JSON.stringify({ default: "sb_secret_abc" }); net = goodNet(); const r = await post('{"build":{"a":1}}'); expect(r.status).toBe(200);
+    const q = calls.find(c => c.url.endsWith("/rpc/ai_take")); expect(q.init.headers.apikey).toBe("sb_secret_abc"); expect(q.init.headers.Authorization).toBeUndefined();
+    delete env.SUPABASE_SECRET_KEYS; reset(); net = goodNet(); await post('{"build":{"a":1}}'); const l = calls.find(c => c.url.endsWith("/rpc/ai_take")); expect(l.init.headers.apikey).toBe("test-service"); expect(l.init.headers.Authorization).toBe("Bearer test-service");
+    env.SUPABASE_SECRET_KEYS = "not json"; reset(); net = goodNet(); expect((await post('{"build":{"a":1}}')).status).toBe(200); delete env.SUPABASE_SECRET_KEYS;
+  });
   it("is closed when the server is not configured", async () => {
     reset(); const k = env.ANTHROPIC_API_KEY; delete env.ANTHROPIC_API_KEY; net = goodNet(); expect((await post('{"build":{"a":1}}')).status).toBe(503); env.ANTHROPIC_API_KEY = k;
     const s = env.SUPABASE_SERVICE_ROLE_KEY; delete env.SUPABASE_SERVICE_ROLE_KEY; expect((await post('{"build":{"a":1}}')).status).toBe(503); env.SUPABASE_SERVICE_ROLE_KEY = s; expect(used()).toBe(false);
   });
+});
+
+describe("build-analysis with an OpenAI-compatible provider (free tiers)", () => {
+  const post = (body = '{"build":{"a":1}}') => call("ai", "https://f/ai", { method: "POST", headers: { origin: SITE, authorization: "Bearer jwt", apikey: "pub", "content-type": "application/json" }, body });
+  const okNet = (ai) => (u) => { if (u.endsWith("/auth/v1/user")) return new Response(JSON.stringify({ id: "11111111-1111-1111-1111-111111111111" }), { status: 200 }); if (u.endsWith("/rest/v1/rpc/ai_take")) return new Response("true", { status: 200 }); return ai(u); };
+  const cfg = { AI_PROVIDER: "openai", AI_API_KEY: "free-key", AI_BASE_URL: "https://api.groq.com/openai/v1/", AI_MODEL: "some-model" };
+  const withEnv = async (extra, fn) => { const keep = { ...env }; Object.assign(env, extra); try { await fn(); } finally { for (const k of Object.keys(env)) if (!(k in keep)) delete env[k]; Object.assign(env, keep); } };
+  it("sends the request in the OpenAI format with the secret as a bearer, and returns only the answer", async () => withEnv(cfg, async () => {
+    reset(); net = okNet(() => new Response(JSON.stringify({ choices: [{ message: { content: "<think>hmm</think>STRENGTHS: fine" } }] }), { status: 200 }));
+    const r = await post(); expect(r.status).toBe(200); expect((await r.json()).text).toBe("STRENGTHS: fine");
+    const c = calls.find(x => x.url.includes("groq")); expect(c.url).toBe("https://api.groq.com/openai/v1/chat/completions"); expect(c.init.headers.authorization).toBe("Bearer free-key");
+    const b = JSON.parse(c.init.body); expect(b.model).toBe("some-model"); expect(b.messages[0].role).toBe("system"); expect(b.messages[1].content).toContain("BUILD FACTS"); expect(calls.some(x => x.url.startsWith("https://api.anthropic.com"))).toBe(false);
+  }));
+  it("says it is not configured when a piece is missing or the address is not a plain https one, and never calls out", async () => {
+    for (const bad of [{ AI_API_KEY: "" }, { AI_MODEL: "" }, { AI_BASE_URL: "" }, { AI_BASE_URL: "http://api.groq.com/openai/v1" }, { AI_BASE_URL: "https://user:pw@api.groq.com/v1" }, { AI_BASE_URL: "not a url" }]) await withEnv({ ...cfg, ...bad }, async () => { reset(); net = okNet(() => new Response("{}", { status: 200 })); expect((await post()).status).toBe(503); expect(calls.some(x => x.url.includes("chat/completions"))).toBe(false); });
+  });
+  it("answers 502 when the provider fails or returns nothing usable, without leaking its message", async () => withEnv(cfg, async () => {
+    reset(); net = okNet(() => new Response('{"error":"secret detail"}', { status: 429 })); let r = await post(); expect(r.status).toBe(502); expect(JSON.stringify(await r.json())).not.toContain("secret detail");
+    reset(); net = okNet(() => new Response(JSON.stringify({ choices: [{ message: { content: "<think>only thoughts</think>" } }] }), { status: 200 })); expect((await post()).status).toBe(502);
+    reset(); net = okNet(() => new Response("not json", { status: 200 })); expect((await post()).status).toBe(502);
+  }));
+  it("keeps Anthropic as the default and lets a secret choose its model", async () => withEnv({ AI_MODEL: "claude-test-model" }, async () => {
+    reset(); net = okNet(() => new Response(JSON.stringify({ content: [{ type: "text", text: "analysis" }] }), { status: 200 })); const r = await post(); expect(r.status).toBe(200); expect(JSON.parse(calls.find(x => x.url.startsWith("https://api.anthropic.com")).init.body).model).toBe("claude-test-model");
+  }));
 });
