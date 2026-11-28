@@ -19,7 +19,7 @@ import { AlertsSummary } from "./Alerts";
 import { Pic } from "../ItemArt";
 import { useCatalog } from "../lib/useCatalog";
 import { heroFrames } from "../lib/heroFrames";
-import { useT, type Key } from "../i18n";
+import { useT, type Key, curLang } from "../i18n";
 import GoalCards from "../GoalCards";
 import PageArt from "../PageArt";
 import { Countdown, Panel, ST, Unavailable } from "./parts";
@@ -43,7 +43,7 @@ function LatestUpdate() {
   const t = useT();
   const [r] = useMany([{ id: "patchlogs", file: "", url: PATCH_URL, alt: PATCH_ALT, src: PATCH_SRC, win: PATCH_WINDOW }]);
   const d = parsePatches(r.rec?.data), p = d ? latestUpdate(d.patches) : null;
-  return p ? <p className="muted">{t("latestUpdate")} <Link to={"/patches?q=" + encodeURIComponent(p.name)}>{p.name}</Link> ({new Date(p.date).toLocaleDateString()}) · <Link to="/patches">{t("patchNotes")}</Link></p> : null;
+  return p ? <p className="muted">{t("latestUpdate")} <Link to={"/patches?q=" + encodeURIComponent(p.name)}>{p.name}</Link> ({new Date(p.date).toLocaleDateString(curLang())}) · <Link to="/patches">{t("patchNotes")}</Link></p> : null;
 }
 function FissureCount() {
   const t = useT();

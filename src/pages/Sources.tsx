@@ -4,7 +4,7 @@ import { allRecs, allStats, useWorld } from "../lib/data";
 import { allProbes, PROBE_IDS, probeHealth, runProbes } from "../lib/probe";
 import { datasetHealth, healthTag, worst, type Health } from "../lib/health";
 import { SOURCES, sourceById, sourceFor } from "../lib/sources";
-import { useT } from "../i18n";
+import { useT, curLang } from "../i18n";
 import { parseRelicImages } from "../lib/vault";
 import { VERSION } from "../version";
 const H = ({ h }: { h: Health }) => { const tr = useT(); return <span className={"tag " + healthTag(h)}>{tr(`hh${h}`)}</span>; };
@@ -31,7 +31,7 @@ export default function Sources() {
       <h2>{tr("srcLoaded")}</h2>
       <ul className="list">
         {recs.map(([id, r]) => { const st = stats.get(id); return (
-          <li key={id}><b>{id}</b><H h={datasetHealth(r, st)} /><span className="muted">{r.src} · {r.at ? new Date(r.at).toLocaleString() : tr("srcNever")}{st?.ms != null ? ` · ${st.ms} ms` : ""}{st?.http != null ? ` · HTTP ${st.http}` : ""}{st?.count != null ? ` · ${tr("srcRecords", { n: st.count })}` : ""}{st && st.fails > 0 ? ` · ${tr("srcFailed", { n: st.fails })}` : ""}{st?.drift.length ? ` · ${st.drift.join(", ")}` : ""}{r.err ? " · " + r.err : ""}</span></li>); })}
+          <li key={id}><b>{id}</b><H h={datasetHealth(r, st)} /><span className="muted">{r.src} · {r.at ? new Date(r.at).toLocaleString(curLang()) : tr("srcNever")}{st?.ms != null ? ` · ${st.ms} ms` : ""}{st?.http != null ? ` · HTTP ${st.http}` : ""}{st?.count != null ? ` · ${tr("srcRecords", { n: st.count })}` : ""}{st && st.fails > 0 ? ` · ${tr("srcFailed", { n: st.fails })}` : ""}{st?.drift.length ? ` · ${st.drift.join(", ")}` : ""}{r.err ? " · " + r.err : ""}</span></li>); })}
       </ul>
     </>
   );

@@ -3,10 +3,10 @@ import { useDeferredValue, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import ItemArt, { Pic } from "../ItemArt";
 import { PageHead, SectionTabs } from "../ui";
-import { useT } from "../i18n";
+import { useT, curLang } from "../i18n";
 import { rich } from "../lib/rich";
 import { FEED, FEED_RULES, HELMINTH_SOURCE, INFUSE, INVIGORATION, LIMITS, METAMORPHOSIS, OWN_ABILITIES, OWN_NOTE, SECRETIONS, SECRETION_GAIN, SHARDS, SUBSUMABLE, SUBSUME, TIPS, UNLOCK, XP_SOURCES, type Cost } from "../data/helminth";
-const fmt = (n: number) => n.toLocaleString();
+const fmt = (n: number) => n.toLocaleString(curLang());
 const SC: Record<string, string> = { Bile: "#7aa84a", Biotics: "#d17aa3", Calx: "#c9a961", Oxides: "#5ea2ff", Pheromones: "#b98cf0", Synthetics: "#7fd0c9", "Sentient Appetite": "#ff9d97" };
 const Cost3 = ({ label, c }: { label: string; c: Cost | null }) => { const tr = useT(); return <div className="cost"><small>{label}</small>{c ? c.map(([s, p]) => <span key={s} className={"secchip s-" + s}>{s} <i>{p}%</i></span>) : <span className="muted">{tr("hlNotListed")}</span>}</div>; };
 /** The Helminth: what it does, how to feed it, how to subsume and infuse abilities, with the wiki's numbers. */
@@ -18,7 +18,7 @@ export default function Helminth() {
   return (<><PageHead title={tr("helminth")} art={<ItemArt file={null} name="Helminth" size={64} fallback={<span aria-hidden="true">✦</span>} />}>{tr("hlLead")}</PageHead>
     <SectionTabs items={tabs} />
     <section id="unlock" className="gcard sec"><h2>{tr("hlUnlock")}</h2><div className="cols">
-      <article className="minicard"><h4>{tr("hlStep1")}</h4><p>{UNLOCK.segment}</p></article><article className="minicard"><h4>{tr("hlStep2")}</h4><p>{UNLOCK.build}</p></article><article className="minicard"><h4>{tr("hlStep3")}</h4><p>{UNLOCK.after}</p></article></div>
+      <article className="minicard"><h3>{tr("hlStep1")}</h3><p>{UNLOCK.segment}</p></article><article className="minicard"><h3>{tr("hlStep2")}</h3><p>{UNLOCK.build}</p></article><article className="minicard"><h3>{tr("hlStep3")}</h3><p>{UNLOCK.after}</p></article></div>
       <p className="note">{UNLOCK.cyst}</p></section>
     <section id="feeding" className="gcard sec"><h2>{tr("hlFeedingH")}</h2>
       <p>{tr("hlFeedingP")}</p>
@@ -51,7 +51,7 @@ export default function Helminth() {
         {!rows.length && <p className="muted">{tr("hlNoWf")}</p>}</div>
       <p className="muted">{tr("hlTableNote")}</p></section>
     <section id="own" className="gcard sec"><h2>{tr("hlOwnH")}</h2><p>{OWN_NOTE}</p>
-      <div className="cgrid wide">{OWN_ABILITIES.map(([n, e, d]) => <article key={n} className="minicard"><h4>{n}</h4><p className="muted" style={{ margin: 0 }}>{d}</p><span className="tag" style={{ marginTop: ".4rem", display: "inline-block" }}>{tr("hlEnergy", { n: e })}</span></article>)}</div></section>
+      <div className="cgrid wide">{OWN_ABILITIES.map(([n, e, d]) => <article key={n} className="minicard"><h3>{n}</h3><p className="muted" style={{ margin: 0 }}>{d}</p><span className="tag" style={{ marginTop: ".4rem", display: "inline-block" }}>{tr("hlEnergy", { n: e })}</span></article>)}</div></section>
     <section id="invig" className="gcard sec"><h2>Invigoration</h2><p>{INVIGORATION.unlock}</p><ul>{INVIGORATION.how.map(s => <li key={s}>{s}</li>)}</ul>
       <div className="cols"><article className="minicard"><h3>{tr("hlOffense")}</h3><ul>{INVIGORATION.offense.map(s => <li key={s}>{s}</li>)}</ul></article><article className="minicard"><h3>{tr("hlUtility")}</h3><ul>{INVIGORATION.utility.map(s => <li key={s}>{s}</li>)}</ul></article></div>
       <p className="muted">{INVIGORATION.note}</p></section>

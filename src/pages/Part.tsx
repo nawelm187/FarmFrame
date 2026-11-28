@@ -1,7 +1,7 @@
 import RarityMark from "../RarityMark";
 import { useEffect, useState } from "react";
 import { rich } from "../lib/rich";
-import { useT } from "../i18n";
+import { useT, curLang } from "../i18n";
 import { Link, Navigate, useParams } from "react-router-dom";
 import RelicArt from "../RelicArt";
 import SetPrice from "../SetPrice";
@@ -39,7 +39,7 @@ function PartMarket({ names, tradable, label }: { names: string[]; tradable: boo
       : s === "error" ? <p className="muted">{t("relMarketDown")}</p>
       : s === "none" ? <p className="muted">{t("prtNotListed")}</p>
       : <><div className="big"><b><Plat n={s.st.median} size={20} /></b> <span className="muted">{t("prtMedian")}</span></div>
-        <div className="muted">{rich(t("prtStats", { vol: s.st.volume, time: new Date(s.at).toLocaleTimeString() }), { lo: <Plat n={s.st.min} />, hi: <Plat n={s.st.max} /> })}</div></>}</section>);
+        <div className="muted">{rich(t("prtStats", { vol: s.st.volume, time: new Date(s.at).toLocaleTimeString(curLang()) }), { lo: <Plat n={s.st.min} />, hi: <Plat n={s.st.max} /> })}</div></>}</section>);
 }
 function PartView({ r }: { r: PartRef }) {
   const t = useT();

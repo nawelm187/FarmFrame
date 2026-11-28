@@ -9,7 +9,7 @@ import { readReqs } from "../lib/reqs";
 import { readTracked } from "../lib/track";
 import { useCatalogs } from "../lib/useCatalog";
 import { Panel, Skeleton, Unavailable } from "./parts";
-import { tp, useT } from "../i18n";
+import { tp, useT, curLang } from "../i18n";
 const SHOW = 12;
 const GOOD = { buff: "pchBuff", nerf: "pchNerf", change: "pchChange" } as const;
 const ARROW: Record<Change["good"], [string, string]> = { buff: ["▲", "FRESH"], nerf: ["▼", "ERROR"], change: ["●", "UNAVAILABLE"] };
@@ -19,7 +19,7 @@ const fmt = (c: Change) => (c.from != null && c.to != null ? `${c.from}${c.unit}
 function Entry({ p, open, mine, link }: { p: Patch; open?: boolean; mine: Set<string>; link: (name: string) => string | null }) {
   const tr = useT(), s = useMemo(() => summarize(p), [p]), ty = tally(s.changes), hits = [...s.changes, ...s.statFixes].filter(c => touches(c, mine)).length;
   return (<details className="panel patch" open={open}>
-    <summary><b>{p.name}</b> <span className="tag">{p.type}</span> <span className="muted">{new Date(p.date).toLocaleDateString()}</span>
+    <summary><b>{p.name}</b> <span className="tag">{p.type}</span> <span className="muted">{new Date(p.date).toLocaleDateString(curLang())}</span>
       {ty.buff > 0 && <span className="tag FRESH"> ▲ {ty.buff}</span>}{ty.nerf > 0 && <span className="tag ERROR"> ▼ {ty.nerf}</span>}{ty.change > 0 && <span className="tag UNAVAILABLE"> ● {ty.change}</span>}
       {hits > 0 && <span className="tag STALE"> {tr("pchTouches")}</span>}</summary>
     {s.changes.length > 0 ? <div>{groups(s.changes, mine).map(g => <section key={g.subject} className="chgroup"><h4>{link(g.subject) ? <Link to={link(g.subject)!}>{g.subject}</Link> : g.subject} <span className="muted">{g.items.length}</span></h4>

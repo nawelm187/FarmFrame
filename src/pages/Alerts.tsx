@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { useT } from "../i18n";
+import { useT, curLang } from "../i18n";
 import PageArt from "../PageArt";
 import { Pic } from "../ItemArt";
 import { useNow, useRefreshAt, useWorld } from "../lib/data";
@@ -18,7 +18,7 @@ const Card = ({ a, needed }: { a: AlertView; needed: Set<string> }) => { const t
   {hit.length > 0 && <span className="tag FRESH">{t("alHelps", { list: hit.join(", ") })}</span>}
   <div className="row"><b className="oppt">{a.rewards[0] && <Pic name={a.rewards[0].name} size={36} />}{a.title}</b><span className="muted"><Countdown exp={a.expiry} pre={t("cdEnds") + " "} /></span></div>
   <div className="muted">{[a.type, a.faction, a.node].filter(Boolean).join(" · ")}{a.levels && ` · ${t("alLevel", { a: a.levels[0], b: a.levels[1] })}`}{a.archwing && ` · ${t("catArchwing")}`}{a.nightmare && ` · ${t("alNightmare")}`}</div>
-  <div className="advrow">{a.rewards.map(r => <span key={r.name} className="advit"><Pic name={r.name} size={22} />{r.count > 1 ? `${r.count}x ` : ""}{r.name}</span>)}{a.credits != null && <span className="advit">{t("alCredits", { n: a.credits.toLocaleString() })}</span>}</div></li>); };
+  <div className="advrow">{a.rewards.map(r => <span key={r.name} className="advit"><Pic name={r.name} size={22} />{r.count > 1 ? `${r.count}x ` : ""}{r.name}</span>)}{a.credits != null && <span className="advit">{t("alCredits", { n: a.credits.toLocaleString(curLang()) })}</span>}</div></li>); };
 /** Daily Syndicate Alerts from the world state. The feed gives the syndicate, its nodes and the end time; it does not list the standing reward. */
 function SyndicateMissions() {
   const t = useT();
