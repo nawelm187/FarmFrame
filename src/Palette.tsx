@@ -7,6 +7,8 @@ import { useT } from "./i18n";
 export default function Palette({ onClose }: { onClose: () => void }) {
   const [q, setQ] = useState(""), [sel, setSel] = useState(0), nav = useNavigate(), t = useT();
   const e = useAnswerEngine(q), { hits, u0, fixed } = e;
+  // A question answered by a card ("what can I do now", "mods for rhino") is not "no results" just because no page matched.
+  const carded = !!(e.intent || e.itemName || e.whatName || e.methods || e.target);
   const go = (h?: Hit) => { if (h) { nav(h.to); onClose(); } };
   const key = (e: KeyboardEvent) => {
     if (e.key === "Escape") onClose();
@@ -19,5 +21,5 @@ export default function Palette({ onClose }: { onClose: () => void }) {
       <AnswerCards e={e} go={onClose} />
       {fixed && fixed !== u0.text && <div className="muted pad">{t("didA")} <button className="btn sm" onClick={() => { setQ(fixed); setSel(0); }}>{fixed}</button>{t("didB")}</div>}
       <div role="listbox">{hits.map((h, i) => <div key={h.cat + h.label + i} role="option" aria-selected={i === sel} onClick={() => go(h)}><span>{h.label}</span><span className="tag">{h.cat}</span></div>)}
-        {!hits.length && <div className="muted pad">{q ? t("paletteNone") : t("paletteType")}</div>}</div></div></div>);
+        {!hits.length && !(q && carded) && <div className="muted pad">{q ? t("paletteNone") : t("paletteType")}</div>}</div></div></div>);
 }

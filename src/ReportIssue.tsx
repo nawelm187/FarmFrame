@@ -2,10 +2,8 @@ import { useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { useT } from "./i18n";
 import { REPORT_CATS } from "./lib/reportCats";
+import { allowed, noteSent as note } from "./lib/reportLimit";
 // Lightweight data-problem report. Stores category, optional note and the page only; no personal data is requested.
-const LIM = "ff.reports";
-const allowed = () => { try { const a = (JSON.parse(localStorage.getItem(LIM) ?? "[]") as number[]).filter(t => Date.now() - t < 864e5); return a.length < 5 && (!a.length || Date.now() - a[a.length - 1] > 3e4); } catch { return true; } };
-const note = () => { try { const a = (JSON.parse(localStorage.getItem(LIM) ?? "[]") as number[]).filter(t => Date.now() - t < 864e5); localStorage.setItem(LIM, JSON.stringify([...a, Date.now()])); } catch { /* ignore */ } };
 export default function ReportIssue() {
   const t = useT(), [open, setOpen] = useState(false), [cat, setCat] = useState<string>(REPORT_CATS[0].value), [text, setText] = useState(""), [st, setSt] = useState<"idle" | "sending" | "sent" | "err" | "wait">("idle"), loc = useLocation(), opened = useRef(0);
   const send = async () => {

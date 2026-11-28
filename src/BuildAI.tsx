@@ -18,13 +18,14 @@ export default function BuildAI({ facts }: { facts: object }) {
     } catch { setS({ error: tr("baiUnreach") }); }
   };
   return (<section className="panel" style={{ margin: "1rem 0" }} aria-label={tr("baiTitle")}>
-    <div className="row"><h3>{tr("baiTitle")}</h3><span className="tag STALE">{tr("baiTag")}</span></div>
+    <div className="row"><h3 aria-level={2}>{tr("baiTitle")}</h3><span className="tag STALE">{tr("baiTag")}</span></div>
     {!email ? <p className="muted">{tr("baiNeedLogin")}</p> : <>
       {(s === "idle" || (typeof s === "object" && "error" in s)) && <button className="btn" onClick={() => void run()}>{tr("baiAnalyze")}</button>}
       {s === "loading" && <div aria-hidden="true"><div className="sk" style={{ width: "80%" }} /><div className="sk" style={{ width: "60%" }} /></div>}
       {typeof s === "object" && "error" in s && <p className="muted">{s.error}</p>}
       {typeof s === "object" && "text" in s && <><p style={{ whiteSpace: "pre-wrap" }}>{s.text}</p><button className="btn" onClick={() => void run()}>{tr("baiAgain")}</button></>}
     </>}
+    {email && "damageTest" in facts && <p className="muted">{tr("baiIncludesDamage")}</p>}
     <p className="muted">{tr("baiDisclaimer")}</p>
   </section>);
 }

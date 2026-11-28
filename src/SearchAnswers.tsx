@@ -13,7 +13,7 @@ import { useNeeded } from "./lib/useNeeded";
 import { vendorSources } from "./lib/vendorSources";
 import type { Method } from "./data/methods";
 import { methodsFor } from "./lib/methods";
-import { tp, useT } from "./i18n";
+import { tp, useT, curLang } from "./i18n";
 export const Card = ({ title, children }: { title: string; children: ReactNode }) => <section className="answer" aria-live="polite" aria-label={title}><h3>{title}</h3>{children}</section>;
 /** "What should I farm?": the best activity running now for the person's own goals, where it is, why it is first, and what else is running. */
 export function NowAnswer({ go }: { go: () => void }) {
@@ -59,7 +59,7 @@ export function ChangedAnswer({ go }: { go: () => void }) {
   const tr = useT();
   const [r] = useMany([{ id: "patchlogs", file: "", url: PATCH_URL, alt: PATCH_ALT, src: PATCH_SRC, win: PATCH_WINDOW }]);
   const p = parsePatches(r?.rec?.data)?.patches.slice().sort((x, y) => y.date - x.date)[0];
-  return (<Card title={tr("saChangedTitle")}>{!p ? <p className="muted">{tr("saReadingPatch")}</p> : <p><b>{p.name}</b> <span className="muted">{p.type} · {new Date(p.date).toLocaleDateString()}</span></p>}
+  return (<Card title={tr("saChangedTitle")}>{!p ? <p className="muted">{tr("saReadingPatch")}</p> : <p><b>{p.name}</b> <span className="muted">{p.type} · {new Date(p.date).toLocaleDateString(curLang())}</span></p>}
     <Link to="/patches" onClick={go}>{tr("saOpenPatch")}</Link></Card>);
 }
 /** A Warframe or weapon: add it to your goals from the search box, or see that it is already there. */

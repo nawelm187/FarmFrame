@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import type { Entity } from "./lib/catalog";
 import { fetchStat, sumParts, type Stat } from "./lib/market";
 import { Plat } from "./Money";
-import { useT } from "./i18n";
+import { useT, curLang } from "./i18n";
 import { rich } from "./lib/rich";
 type St = "loading" | "error" | "none" | { st: Stat; at: number };
 const memo = new Map<string, { st: Stat | null; at: number }>();
@@ -26,12 +26,12 @@ export default function SetPrice({ e }: { e: Entity }) {
   const sp = parts && typeof parts === "object" ? sumParts(priced, parts) : null;
   const setMedian = typeof set === "object" ? set.st.median : null;
   return (<section className="panel" style={{ margin: ".5rem 0 1rem" }} aria-label={t("mkSetAria")}>
-    <div className="row"><h3>{t("mkSetTitle")}</h3><span className="tag UNAVAILABLE">{t("prtMarketLive")}</span></div>
+    <div className="row"><h3 aria-level={2}>{t("mkSetTitle")}</h3><span className="tag UNAVAILABLE">{t("prtMarketLive")}</span></div>
     {set === "loading" && <div aria-hidden="true"><div className="sk" style={{ width: "40%" }} /></div>}
     {set === "error" && <p className="muted">{t("relMarketDown")}</p>}
     {set === "none" && <p className="muted">{t("mkSetNone")}</p>}
     {typeof set === "object" && <><div className="big"><b><Plat n={set.st.median} size={20} /></b> <span className="muted">{t("mkSetMedian")}</span></div>
-      <div className="muted">{rich(t("mkSetStats", { vol: set.st.volume, time: new Date(set.at).toLocaleTimeString() }), { lo: <Plat n={set.st.min} />, hi: <Plat n={set.st.max} /> })}</div></>}
+      <div className="muted">{rich(t("mkSetStats", { vol: set.st.volume, time: new Date(set.at).toLocaleTimeString(curLang()) }), { lo: <Plat n={set.st.min} />, hi: <Plat n={set.st.max} /> })}</div></>}
     {typeof set === "object" && priced.length > 0 && <div style={{ marginTop: ".5rem" }}>
       {(parts === null || parts === "error") && <button className="btn" onClick={() => void run()}>{t("mkCompare")}</button>}
       {parts === "loading" && <span className="muted">{t("mkChecking", { n: priced.length })}</span>}

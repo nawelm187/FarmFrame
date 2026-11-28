@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import type { Enemy } from "./lib/enemies";
-import { useT } from "./i18n";
+import { useT, curLang } from "./i18n";
 import { rich } from "./lib/rich";
 import { GROUPS, SCALING_SOURCE, groupFromFaction, scaleEnemy, type GroupId } from "./lib/enemyScaling";
 const num = (v: string, min: number, max: number) => { const n = Math.floor(Number(v)); return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : min; };
@@ -10,7 +10,7 @@ export default function EnemyScaling({ enemies }: { enemies: Enemy[] }) {
   const e = enemies.find(x => x.name === name), base = e ? { h: e.health ?? 0, s: e.shield ?? 0, a: e.armor ?? 0 } : own;
   const pick = (n: string) => { setName(n); const g = enemies.find(x => x.name === n) ? groupFromFaction(enemies.find(x => x.name === n)!.faction) : null; if (g) setGroup(g); };
   const r = useMemo(() => scaleEnemy({ group, baseHealth: base.h, baseShield: base.s, baseArmor: base.a, baseLevel, level, eximus }), [group, base.h, base.s, base.a, baseLevel, level, eximus]);
-  const fmt = (n: number) => Math.round(n).toLocaleString();
+  const fmt = (n: number) => Math.round(n).toLocaleString(curLang());
   return (
     <section aria-label={t("scTitle")}>
       <header className="sechead"><h2>{t("scTitle")}</h2></header>

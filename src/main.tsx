@@ -10,7 +10,10 @@ import "@fontsource/orbitron/latin-700.css";
 import "./styles.css";
 import { trackImages } from "./lib/imgHosts";
 import { initLang } from "./i18n";
+import { registerSW } from "./lib/pwa";
+import { VERSION } from "./version";
 trackImages();
+registerSW(VERSION);
 const root = document.getElementById("root")!;
 root.setAttribute("data-ready", "1"); // proves the bundle loaded
 // The saved or browser language is loaded first, so a returning visitor never sees English flash by. English itself needs no download.

@@ -1,7 +1,7 @@
 import { Pic } from "./ItemArt";
 import { NIGHTWAVE_SERIES, SYNDICATE_WIKI, type WikiOffer, type WikiSyndicate } from "./data/syndicateWiki";
-import { useT } from "./i18n";
-const fmt = (n: number | null) => (n == null ? "?" : n.toLocaleString());
+import { useT, curLang } from "./i18n";
+const fmt = (n: number | null) => (n == null ? "?" : n.toLocaleString(curLang()));
 /** The wiki entry for a syndicate key (see keyOf), when we have one. */
 export const wikiFor = (key: string): WikiSyndicate | undefined => SYNDICATE_WIKI[key];
 /** Title of a rank number, e.g. 5 -> "Maxim". Rank 0 prefers "Neutral" because that is how the offers list names it. */
@@ -21,7 +21,7 @@ export function RankCards({ w, here, goal }: { w: WikiSyndicate; here?: number; 
     </article>)}</div>
     <p className="muted">{tr("swNote")}</p></>);
 }
-const costText = (o: WikiOffer, tr: ReturnType<typeof useT>) => `${o.currency ? `${o.cost.toLocaleString()} ${o.currency}` : tr("drNoteStanding", { n: o.cost.toLocaleString() })}${o.credits != null ? ` + ${tr("alCredits", { n: o.credits.toLocaleString() })}` : ""}`;
+const costText = (o: WikiOffer, tr: ReturnType<typeof useT>) => `${o.currency ? `${o.cost.toLocaleString(curLang())} ${o.currency}` : tr("drNoteStanding", { n: o.cost.toLocaleString(curLang()) })}${o.credits != null ? ` + ${tr("alCredits", { n: o.credits.toLocaleString(curLang()) })}` : ""}`;
 /** The group titles are built in English so they can be compared with the wiki data; only the shown text is translated. */
 const groupText = (g: string, tr: ReturnType<typeof useT>) => { const m = /^Rank (\d+)(?:: (.*))?$/.exec(g); return m ? tr("synRank", { n: m[1] }) + (m[2] ? `: ${m[2]}` : "") : g === "Other" ? tr("swOther") : g; };
 /** What the syndicate sells, grouped by the rank that unlocks it (or by the list it belongs to). `have` highlights what your standing already covers. */
@@ -36,11 +36,11 @@ export function WikiOffers({ w, have }: { w: WikiSyndicate; have: number }) {
   return (<div className="cols" style={{ alignItems: "start" }}>{list.map(([g, { items }]) => <div key={g} className="seccard"><h3>{groupText(g, tr)}</h3><span className="muted">{tr("synOffersN", { n: items.length })}</span>
     <div className="scrollbox" style={{ maxHeight: "24rem" }}><div style={{ display: "grid", gap: ".35rem" }}>{items.map(o => { const can = !o.currency && have > 0 && o.cost <= have;
       return <div key={o.item + o.cost} className={"offer" + (can ? " can" : "")}><Pic name={o.item.replace(/\s*\(.*\)$/, "")} size={30} /><span className="tn"><b title={o.item}>{o.item}</b><small>{costText(o, tr)}{o.note ? ` · ${o.note}` : ""}</small></span>
-        {!o.currency && have > 0 && <span className={"tag" + (can ? " FRESH" : "")}>{can ? tr("synAffordable") : tr("pchMoreN", { n: (o.cost - have).toLocaleString() })}</span>}</div>; })}</div></div></div>)}</div>);
+        {!o.currency && have > 0 && <span className={"tag" + (can ? " FRESH" : "")}>{can ? tr("synAffordable") : tr("pchMoreN", { n: (o.cost - have).toLocaleString(curLang()) })}</span>}</div>; })}</div></div></div>)}</div>);
 }
 /** Nightwave: the current series' ranks and rewards. */
 export function NightwaveSeries() {
   const tr = useT(), s = NIGHTWAVE_SERIES;
   return (<><h3>{s.name}</h3><p>{s.note}</p>
-    <div className="scrollbox" style={{ maxHeight: "24rem" }}><ul className="rows">{s.rewards.map(r => <li key={r.rank}><b>{tr("synRank", { n: r.rank })}</b><span className="grow">{r.reward}</span><span className="muted">{tr("swTotalStanding", { n: r.standing.toLocaleString() })}</span></li>)}</ul></div></>);
+    <div className="scrollbox" style={{ maxHeight: "24rem" }}><ul className="rows">{s.rewards.map(r => <li key={r.rank}><b>{tr("synRank", { n: r.rank })}</b><span className="grow">{r.reward}</span><span className="muted">{tr("swTotalStanding", { n: r.standing.toLocaleString(curLang()) })}</span></li>)}</ul></div></>);
 }

@@ -1,4 +1,4 @@
-:root{--b0:#0F1419;--b1:#141A20;--b2:#1B2128;--b3:#222A32;--b4:#2A3038;--t1:#E6E6E6;--t2:#C3C9CE;--t3:#8A939B;--acc:#00D6D6;--acc2:#089B9B;--gold:#C9A961;--red:#E0605A;--glow:0 0 0 1px rgba(0,214,214,.35),0 0 18px rgba(0,214,214,.18);color-scheme:dark}
+:root{--ease-out:cubic-bezier(.22,1,.36,1);--ease-soft:cubic-bezier(.4,0,.2,1);--b0:#0F1419;--b1:#141A20;--b2:#1B2128;--b3:#222A32;--b4:#2A3038;--t1:#E6E6E6;--t2:#C3C9CE;--t3:#8A939B;--acc:#00D6D6;--acc2:#089B9B;--gold:#C9A961;--red:#E0605A;--glow:0 0 0 1px rgba(0,214,214,.35),0 0 18px rgba(0,214,214,.18);color-scheme:dark}
 html{font-size:clamp(14px,.45vw + 9px,22px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--b0);color:var(--t1);font:1rem/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -66,7 +66,7 @@ h1{padding-bottom:.4rem;border-bottom:1px solid var(--b4);margin-bottom:.8rem}
 body{background:radial-gradient(1100px 520px at 85% -8%,#161b1f,transparent 70%),var(--b0)}
 nav{box-shadow:inset -1px 0 0 rgba(255,255,255,.03)}
 .panel{box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
-.list li{transition:background .15s}.list li:hover{background:linear-gradient(90deg,var(--b2),transparent)}
+.list li{transition:background .15s var(--ease-soft)}.list li:hover{background:linear-gradient(90deg,var(--b2),transparent)}
 .btn:hover{box-shadow:0 2px 10px rgba(0,0,0,.45);transform:translateY(-1px)}
 .hero{grid-template-columns:minmax(0,1fr) minmax(0,22rem);gap:2rem;padding:.5rem 0 1rem}
 .hero .art{order:2;position:relative;background:radial-gradient(circle at 55% 45%,var(--b3),transparent 70%);-webkit-mask-image:linear-gradient(to left,#000 65%,transparent);mask-image:linear-gradient(to left,#000 65%,transparent)}
@@ -137,7 +137,7 @@ nav{box-shadow:inset -1px 0 0 rgba(255,255,255,.03)}
 .modcard.t-amalgam{--f:linear-gradient(145deg,#f4ffff,#bfe8ea 20%,#5f9ea6 46%,#eaffff 60%,#3d7780 85%,#9fd6da);--ink:#c9fbff;--edge:#082a30;--glow:#46e0e077;--plate:linear-gradient(180deg,#114249,#071a1e)}
 .modcard.t-archon{--f:linear-gradient(145deg,#ffd9c2,#e0764d 22%,#8f2a17 48%,#f09a74 62%,#611408 85%,#c8532f);--ink:#ffc7ad;--edge:#2b0904;--glow:#ff5a3a77;--plate:linear-gradient(180deg,#56170c,#210805)}
 .modcard.t-riven{--f:linear-gradient(145deg,#f1e8ff,#b9a1f0 22%,#6b4fb8 48%,#c9b3ff 62%,#3f2d82 85%,#8f78dc);--ink:#e3d6ff;--edge:#160f33;--glow:#9a7cff88;--plate:linear-gradient(180deg,#32245f,#130d2c)}
-.modcard.t-other{--f:linear-gradient(145deg,#d5d9dc,#a6abae 30%,#6b7073 60%,#8a8f92);--ink:#d9dcde;--edge:#1c1f21;--glow:#a6abae33;--plate:linear-gradient(180deg,#2b2f32,#15181a)}
+.modcard.t-other,.modcard.t-galvanized,.modcard.t-umbra,.modcard.t-peculiar{--f:linear-gradient(145deg,#d5d9dc,#a6abae 30%,#6b7073 60%,#8a8f92);--ink:#d9dcde;--edge:#1c1f21;--glow:#a6abae33;--plate:linear-gradient(180deg,#2b2f32,#15181a)}
 .modcard.primed{filter:drop-shadow(0 2px 5px #000b) drop-shadow(0 0 11px #ffd76688)}
 /* small crests at the top and bottom centre, like the in-game card */
 .modcard::before,.modcard::after{content:"";position:absolute;left:50%;width:3.6rem;height:.62rem;margin-left:-1.8rem;background:var(--f);z-index:0}
@@ -201,7 +201,7 @@ ul.alerts{list-style:none;padding:0;display:grid;gap:.7rem}.alertcard{background
 /* ===== v0.57 visual layer: HUD cards, rings, steppers, game-like bars ===== */
 @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .ring{position:relative;display:inline-grid;place-items:center;flex:none}.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
-.ring circle{fill:none;stroke-width:3.4}.ring .rt{stroke:var(--b4)}.ring .rf{stroke:var(--acc);stroke-linecap:round;transition:stroke-dasharray .6s ease}.ring.done .rf{stroke:var(--gold)}
+.ring circle{fill:none;stroke-width:3.4}.ring .rt{stroke:var(--b4)}.ring .rf{stroke:var(--acc);stroke-linecap:round;transition:stroke-dasharray .6s var(--ease-out)}.ring.done .rf{stroke:var(--gold)}
 .ring .rc{position:absolute;inset:0;display:grid;place-items:center;font-size:.8rem}
 .stepper{display:inline-flex;align-items:center;gap:.25rem}.stepper .btn{min-width:2.2rem;min-height:2.2rem;padding:0;border-radius:.6rem;font-size:1.1rem;line-height:1}.stepper .btn:disabled{opacity:.35}
 .stepper input{width:3.4rem;text-align:center;min-height:2.2rem;border-radius:.6rem;-moz-appearance:textfield}.stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button{-webkit-appearance:none}
@@ -614,3 +614,30 @@ main:focus{outline:none}
 .modcard .mfimg{position:absolute;inset:0;z-index:3;pointer-events:none}
 .modcard.fm-overlay .mfimg{background:var(--frame) center/100% 100% no-repeat}
 .modcard.fm-slice .mfimg{border:var(--fwe) solid transparent;border-image:var(--frame) var(--fs) / var(--fwe) stretch}
+
+/* v0.129: accessibility. Links that are blocks or flex items are at least 24 px tall (WCAG 2.2 target size); the keyboard hint has enough contrast; rows with a checkbox are easy to tap. */
+a{min-height:24px}.how{min-width:24px}
+kbd{color:#b4bcc4}
+.tl{min-height:28px}
+/* The carousel dots keep their small look but the button around them is a 24 px target. */
+.herodots{gap:0}
+.herodots .dot{position:relative;width:24px;height:24px;border:0;background:none}
+.herodots .dot::after{content:"";position:absolute;inset:0;margin:auto;width:.55rem;height:.55rem;border-radius:50%;border:1px solid var(--acc2);background:transparent}
+.herodots .dot.on::after{background:var(--acc)}.herodots .dot.on{background:none}
+.ttkchart{margin:.6rem 0;padding:.6rem .7rem;background:var(--b2);border:1px solid var(--b4);border-radius:.9rem;min-width:0}.ttkchart svg{display:block;width:100%;height:auto;max-height:16rem}
+.ttkchart figcaption{display:flex;flex-wrap:wrap;gap:.3rem .9rem;margin-top:.3rem;font-size:.85rem}.ttkkey{display:inline-flex;align-items:center;gap:.35rem}.ttkkey i{width:.9rem;height:.25rem;border-radius:.2rem;display:inline-block}
+.cmp td.better{color:var(--acc);font-weight:600}.cmp td.num{font-variant-numeric:tabular-nums}
+@media(prefers-reduced-motion:no-preference){.modcard.tilt{transform:perspective(700px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .22s var(--ease-out);will-change:transform;touch-action:pan-y}
+.modcard.tilt::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;z-index:3;background:radial-gradient(circle at var(--gx,50%) var(--gy,50%),#ffffff2e,#0000 55%);opacity:var(--gl,0);transition:opacity .18s}}
+.pwabar{display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center;margin:0 0 .8rem;padding:.5rem .8rem;background:var(--b2);border:1px solid var(--b4);border-radius:.7rem;font-size:.9rem}.pwainst{display:inline-flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.shareimg{margin:.6rem 0;padding:.6rem;background:var(--b2);border:1px solid var(--b4);border-radius:.9rem;max-width:30rem}.shareimg img{display:block;width:100%;height:auto;border-radius:.6rem}.shareimg figcaption{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.5rem}
+@media(prefers-reduced-motion:no-preference){.ttkline{stroke-dasharray:1;animation:ttkdraw .9s var(--ease-out) both}@keyframes ttkdraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}}
+.betatag{margin-left:.45rem;padding:.05rem .4rem;border:1px solid var(--acc);border-radius:.4rem;font-size:.62rem;font-weight:700;letter-spacing:.08em;color:var(--acc);text-decoration:none;align-self:center}
+/* v0.130: image frames. The picture sits over the card with its window open; the text, the drain and the rank dots must stay ABOVE it (the dark lower panel of most frames would hide them), so a framed card has no stacking layer of its own around the content. */
+.modcard.has-frame .mframe{z-index:auto}
+.modcard.has-frame .mtag,.modcard.has-frame .pips{z-index:4}
+.modcard.has-frame h4,.modcard.has-frame .mtext,.modcard.has-frame small{position:relative;z-index:4}
+/* The label at the bottom of a framed card goes inside the frame's name plate, not under it. */
+.modcard.has-frame:not(.mini) .mframe{padding-bottom:calc(var(--fwe) + 1.35rem)}
+.modcard.has-frame:not(.mini) small{text-align:center}
+.modcard.has-frame small{color:var(--ink);text-shadow:0 1px 2px #000c;letter-spacing:.04em}

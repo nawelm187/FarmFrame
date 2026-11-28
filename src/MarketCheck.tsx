@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { fetchAny, type Stat } from "./lib/market";
 import { Plat } from "./Money";
-import { useT } from "./i18n";
+import { useT, curLang } from "./i18n";
 import { rich } from "./lib/rich";
 type S = { st: Stat; at: number } | "loading" | "error" | "none" | null;
 /** On-demand market lookup (dynamic data from warframe.market, community-run). Nothing is shown unless the response is complete. */
@@ -17,6 +17,6 @@ export default function MarketCheck({ name, alt }: { name: string; alt?: string 
     {s === "loading" && <span>{tr("mkCheckingMkt")}</span>}
     {s === "error" && <div>{tr("mkCheckErr")}</div>}
     {s === "none" && <div>{tr("mkCheckNone")}</div>}
-    {s && typeof s === "object" && <div><b>{tr("mkMarketValue")}</b> {rich(tr("mkCheckRest", { vol: s.st.volume, time: new Date(s.at).toLocaleTimeString() }), { median: <Plat n={s.st.median} />, lo: <Plat n={s.st.min} />, hi: <Plat n={s.st.max} /> })}</div>}
+    {s && typeof s === "object" && <div><b>{tr("mkMarketValue")}</b> {rich(tr("mkCheckRest", { vol: s.st.volume, time: new Date(s.at).toLocaleTimeString(curLang()) }), { median: <Plat n={s.st.median} />, lo: <Plat n={s.st.min} />, hi: <Plat n={s.st.max} /> })}</div>}
   </div>);
 }
