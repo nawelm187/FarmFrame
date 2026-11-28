@@ -14,3 +14,5 @@ it("sums per stat at the chosen rank and reports the rest", () => {
   expect(r.stats.find(s => s.key === "health")?.pct).toBe(45); expect(r.stats.find(s => s.key === "strength")?.pct).toBe(5); expect(r.stats.find(s => s.key === "energy")?.pct).toBe(50);
   expect(r.unparsed).toEqual(["Odd: +9% Health on kill"]);
 });
+
+it("reads attack speed as speed of the weapon and melee damage as damage", () => { expect(parseEffect("+30% Attack Speed")).toEqual({ key: "fireRate", pct: 30 }); expect(parseEffect("+165% Melee Damage")).toEqual({ key: "damage", pct: 165 }); expect(parseEffect("+30% Attack Speed while airborne")).toBeNull(); });

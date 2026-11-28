@@ -24,16 +24,21 @@ type PhysType = (typeof PHYS)[number];
 const isPrimary = (t: string): t is PrimaryEl => (PRIMARY as readonly string[]).includes(t);
 
 export interface Weapon { damage: Partial<Record<DType, number>>; critChance: number; critMult: number; status: number; fireRate: number; multishot: number; magazine: number | null; reload: number | null }
-export interface ModBonus { damage: number; elements: { el: PrimaryEl; pct: number }[]; physical: Partial<Record<PhysType, number>>; critChance: number; critDamage: number; multishot: number; status: number; fireRate: number; magazine: number; reload: number }
-export const emptyBonus = (): ModBonus => ({ damage: 0, elements: [], physical: {}, critChance: 0, critDamage: 0, multishot: 0, status: 0, fireRate: 0, magazine: 0, reload: 0 });
+export interface ModBonus { damage: number; elements: { el: PrimaryEl; pct: number }[]; physical: Partial<Record<PhysType, number>>; critChance: number; critDamage: number; multishot: number; status: number; fireRate: number; magazine: number; reload: number; faction: number }
+export const emptyBonus = (): ModBonus => ({ damage: 0, elements: [], physical: {}, critChance: 0, critDamage: 0, multishot: 0, status: 0, fireRate: 0, magazine: 0, reload: 0, faction: 0 });
 
 const EL_LINE = /^([+-]?\d+(?:\.\d+)?)%\s+(heat|cold|electricity|toxin|impact|puncture|slash)(?:\s+damage)?$/i;
-/** Reads the plain "+N% stat" lines of the mods in the build, in slot order. Anything else is returned as ignored, never guessed. */
-export function readMods(b: Build, mods: Map<string, Entity>): { bonus: ModBonus; ignored: string[] } {
-  const bonus = emptyBonus(), ignored: string[] = [];
+/** "x1.3 Damage to Grineer" (the way the game words faction mods now) or "+30% Damage to Grineer". Returns the bonus as a fraction (0.3) and the faction named. */
+const FACTION_LINE = /^(?:\+(\d+(?:\.\d+)?)%|x(\d+(?:\.\d+)?))\s+Damage to ([A-Za-z' ]+?)\s*$/i;
+export const parseFactionLine = (line: string): { bonus: number; faction: string } | null => { const m = FACTION_LINE.exec(line.trim()); if (!m) return null; const bonus = m[1] !== undefined ? parseFloat(m[1]) / 100 : parseFloat(m[2]) - 1; return Number.isFinite(bonus) ? { bonus, faction: m[3].trim() } : null; };
+/** Reads the plain "+N% stat" lines of the mods in the build, in slot order. Anything else is returned as ignored, never guessed. Faction mods ("Damage to Grineer") count only when `faction` is exactly the faction of the enemy tested; they add to each other and multiply the total damage, as the wiki says (Serration + Bane of Grineer = (1 + 1.65) x (1 + 0.3)). */
+export function readMods(b: Build, mods: Map<string, Entity>, faction: string | null = null): { bonus: ModBonus; ignored: string[]; factionMods: { line: string; applied: boolean }[] } {
+  const bonus = emptyBonus(), ignored: string[] = [], factionMods: { line: string; applied: boolean }[] = [];
   for (const s of allSlots(b)) {
     if (!s.mod) continue; const m = mods.get(s.mod); if (!m?.levelStats?.length) continue;
     for (const line of m.levelStats[Math.min(s.rank, m.levelStats.length - 1)] ?? []) {
+      const fl = parseFactionLine(line);
+      if (fl) { const applied = !!faction && fl.faction.toLowerCase() === faction.trim().toLowerCase(); if (applied) bonus.faction += fl.bonus; factionMods.push({ line: `${m.name}: ${line}`, applied }); continue; }
       const e = EL_LINE.exec(line.trim());
       if (e) { const t = e[2].toLowerCase(), pct = parseFloat(e[1]) / 100; if (isPrimary(t)) bonus.elements.push({ el: t, pct }); else bonus.physical[t as PhysType] = (bonus.physical[t as PhysType] ?? 0) + pct; continue; }
       const p = parseEffect(line); if (!p) { ignored.push(`${m.name}: ${line}`); continue; }
@@ -42,7 +47,7 @@ export function readMods(b: Build, mods: Map<string, Entity>): { bonus: ModBonus
       else if (p.key === "status") bonus.status += v; else if (p.key === "fireRate") bonus.fireRate += v; else if (p.key === "magazine") bonus.magazine += v; else if (p.key === "reload") bonus.reload += v;
     }
   }
-  return { bonus, ignored };
+  return { bonus, ignored, factionMods };
 }
 
 /** Damage of one pellet (before critical hits and the enemy), per type, after the mods. */
@@ -61,6 +66,8 @@ export function modDamage(w: Weapon, bonus: ModBonus): Partial<Record<DType, num
     if (c === undefined) { out[a] = (out[a] ?? 0) + amount.get(a)!; continue; }
     const key = [a, c].sort().join("+"), t = COMBO[key]; out[t] = (out[t] ?? 0) + amount.get(a)! + amount.get(c)!;
   }
+  // Faction mods multiply the whole result, elements included.
+  if (bonus.faction) for (const k of Object.keys(out) as DType[]) out[k] = out[k]! * (1 + bonus.faction);
   return out;
 }
 

@@ -9,13 +9,16 @@ export function modFits(k: Kind, m: Entity): boolean {
   if (k === "warframe") return !has(...CP, ...WEAPON, "archwing", "stance", "aura");
   return !has("warframe", ...CP, "archwing", "aura", "stance");
 }
-const classFits = (itemType: string, compat: string, kind: Kind) => { const c = compat.toLowerCase(); return c === "any" || c.includes(kind) || itemType.toLowerCase().split(/\s+/).some(w => w && c.includes(w)); };
+export const classFits = (itemType: string, compat: string, kind: Kind) => { const c = compat.toLowerCase(); return c === "any" || c.includes(kind) || itemType.toLowerCase().split(/\s+/).some(w => w && c.includes(w)); };
 export interface Slot { mod: string | null; rank: number; owned?: boolean; pol?: string }
 /** Slots with their own rules: the Aura slot of a Warframe, the Stance slot of a melee weapon and the Exilus slot. */
 export type SpecialKey = "aura" | "stance" | "exilus";
 export type Kind = "warframe" | "primary" | "secondary" | "melee" | "companion" | "archwing";
 export const KIND_LABEL: Record<Kind, string> = { warframe: "Warframe", primary: "Primary weapon", secondary: "Secondary weapon", melee: "Melee weapon", companion: "Companion", archwing: "Archwing" };
-export interface Build { id: string; kind?: Kind; name: string; frame: string; slots: Slot[]; reactor: boolean; haveFrame?: boolean; arcanes?: ArcSlot[]; special?: Partial<Record<SpecialKey, Slot>> }
+/** Slug of the mod made from the Riven the person typed in (see lib/riven.ts). It is not in any catalog and is never something to farm or buy. */
+export const RIVEN_SLUG = "custom-riven";
+export interface Riven { name: string; drain: number; pol: string; lines: { key: string; pct: number }[] }
+export interface Build { id: string; riven?: Riven; kind?: Kind; name: string; frame: string; slots: Slot[]; reactor: boolean; haveFrame?: boolean; arcanes?: ArcSlot[]; special?: Partial<Record<SpecialKey, Slot>> }
 export const SPECIALS: Record<Kind, SpecialKey[]> = { warframe: ["aura", "exilus"], primary: ["exilus"], secondary: ["exilus"], melee: ["stance", "exilus"], companion: [], archwing: [] };
 const SLOT_NAME: Record<SpecialKey, string> = { aura: "Aura", stance: "Stance", exilus: "Exilus" };
 export const specialSlot = (b: Build, k: SpecialKey): Slot => b.special?.[k] ?? { mod: null, rank: 0 };
@@ -93,7 +96,7 @@ const BASE: Record<string, number> = { common: 10, uncommon: 20, rare: 30, legen
 export const endoFor = (rarity: string, rank: number): number | null => { const b = BASE[rarity.toLowerCase()]; return b && rank >= 0 ? b * (2 ** rank - 1) : null; };
 export function requirements(b: Build, frame: Entity | undefined, mods: Map<string, Entity>, arc: Map<string, Entity> = new Map()) {
   const arcanes = [0, 1].map(i => b.arcanes?.[i]).filter((s): s is ArcSlot => !!s?.mod).map(s => ({ slug: s.mod!, name: arc.get(s.mod!)?.name ?? s.mod!, owned: !!s.owned }));
-  const list = allSlots(b).filter(s => s.mod).map(s => { const m = mods.get(s.mod!); return { slug: s.mod!, name: m?.name ?? s.mod!, rank: s.rank, owned: !!s.owned, endo: m ? endoFor(m.rarity, s.rank) : null }; });
+  const list = allSlots(b).filter(s => s.mod).map(s => { const m = mods.get(s.mod!); return { slug: s.mod!, name: m?.name ?? s.mod!, rank: s.rank, owned: !!s.owned || s.mod === RIVEN_SLUG, endo: m ? endoFor(m.rarity, s.rank) : null }; });
   // The data lists WHICH polarities the item has natively, not which slot they sit on, so they are a pool: every polarity you set on a slot uses one native of that kind first, and each one beyond that costs a Forma.
   const pool = new Map<string, number>(); for (const p of frame?.slots ?? []) if (p) pool.set(p, (pool.get(p) ?? 0) + 1);
   const want = new Map<string, number>(); for (const sl of b.slots) if (sl.pol && sl.pol !== "any") want.set(sl.pol, (want.get(sl.pol) ?? 0) + 1);

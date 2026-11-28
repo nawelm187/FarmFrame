@@ -7,3 +7,6 @@ const NOT_SET = "https://not-configured.invalid", NO_KEY = "not-configured";
 export const SUPABASE_URL = (import.meta.env.VITE_SUPABASE_URL as string | undefined) || NOT_SET;
 export const SUPABASE_KEY = (import.meta.env.VITE_SUPABASE_KEY as string | undefined) || NO_KEY;
 export const CLOUD_CONFIGURED = SUPABASE_URL !== NOT_SET && SUPABASE_KEY !== NO_KEY;
+/** Optional community link (Discord, Telegram, a form...): set the repository variable COMMUNITY_URL (VITE_COMMUNITY_URL at build time). Only a plain https address is accepted; anything else is ignored, so nothing odd can end up behind a link. */
+export const safeHttps = (v: unknown): string => { if (typeof v !== "string") return ""; try { const u = new URL(v.trim()); return u.protocol === "https:" && !u.username && !u.password && u.hostname.includes(".") ? u.href : ""; } catch { return ""; } };
+export const COMMUNITY_URL = safeHttps(import.meta.env.VITE_COMMUNITY_URL);
