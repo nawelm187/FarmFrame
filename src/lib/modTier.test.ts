@@ -17,3 +17,11 @@ describe("mod card quality", () => {
     expect(isPrimedMod("Primed Pressure Point")).toBe(true); expect(isPrimedMod("Pressure Point")).toBe(false);
   });
 });
+
+import { modTier as mt } from "./modTier";
+describe("tiers added with the image frames", () => {
+  it("knows Galvanized and Umbral mods by name and Peculiar by quality", () => {
+    expect(mt({ name: "Galvanized Aptitude", rarity: "Rare" })).toBe("galvanized"); expect(mt({ name: "Umbral Vitality", rarity: "Rare" })).toBe("umbra"); expect(mt({ name: "Peculiar Bloom", rarity: "Peculiar" })).toBe("peculiar");
+    expect(mt({ name: "Galvanizedx", rarity: "Rare" })).toBe("rare"); expect(mt({ name: "Serration", rarity: "Weird" })).toBe("other");
+  });
+});

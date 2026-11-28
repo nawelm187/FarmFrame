@@ -12,6 +12,7 @@ import { FILES, parseThings, resAlt, resUrl, RES_SRC } from "./resources";
 import { METHODS } from "../data/methods";
 import { methodDocs } from "./methods";
 import { sameName } from "./refs";
+const NOWISH = new Set("now right today currently current ahora hoy actualmente actual".split(" "));
 const ITEM_KINDS = new Set(["Part", "Item", "Resource", "Vendor"]);
 const kindOf = (c: Cat, cg: string) => (c === "warframe" || c === "companion" || c === "archwing" ? c : c === "weapon" && ["primary", "secondary", "melee"].includes(cg.toLowerCase()) ? cg.toLowerCase() : undefined);
 /** Everything the search and the assistant know how to answer, computed from one question: the same engine for the Ctrl+K search and the Assistant page. */
@@ -32,9 +33,11 @@ export function useAnswerEngine(q: string) {
   const u0 = useMemo(() => understand(q), [q]);
   // Misspelt words: if nothing was recognised, retry with the closest known words and offer them as "Did you mean".
   // "what can I do now" has no item to correct: spell-fixing it would turn "now" into "new" and bury the intent it already recognised.
-  const spelled = useMemo(() => (q.trim().length >= 3 ? suggest(ix, u0.text) : null), [ix, u0.text, q]), fixed = u0.intent?.kind === "now" || u0.intent?.kind === "changed" ? null : spelled;
+  // "right now / today / ahora" are not part of any name: leaving them in made "fissures right now" read as "fissures night new".
+  const spelled = useMemo(() => { const t = u0.text.split(" ").filter(w => !NOWISH.has(w)).join(" "); return q.trim().length >= 3 && t.length >= 3 ? suggest(ix, t) : null; }, [ix, u0.text, q]), fixed = u0.intent?.kind === "now" || u0.intent?.kind === "changed" ? null : spelled;
   const u = useMemo(() => (!u0.material && fixed ? understand(fixed) : u0), [u0, fixed]), intent = u.intent, sub = intent && "subject" in intent ? intent.subject : "";
-  const smart = useMemo(() => searchIndex(ix, sub || u.text, 12), [ix, u.text, sub]);
+  const searched = useMemo(() => { const t = u.text.split(" ").filter(w => !NOWISH.has(w)).join(" "); return t.length >= 3 ? t : u.text; }, [u.text]);
+  const smart = useMemo(() => searchIndex(ix, sub || searched, 12), [ix, searched, sub]);
   // The older sentence patterns still add their shortcuts (need, build, prerequisite); the cards below replace the ones they overlap with.
   const shortcuts = q.trim().length >= 3 ? search(q, relics, ents).filter(h => h.cat === "Intent" && h.to !== "/farm" && h.to !== "/patches") : [];
   const hits: Hit[] = [...shortcuts, ...smart.map(m => ({ label: m.doc.title, cat: m.doc.kind, to: m.doc.to, s: 0 }))].slice(0, 10);

@@ -11,6 +11,15 @@ describe("indexFrames", () => {
   });
   it("keeps the first file when two claim the same quality", () => { expect(indexFrames({ "../a/rare.png": "1", "../a/rare2.png": "2" })).toEqual({ rare: "1" }); });
 });
+describe("frames for the new families", () => {
+  it("reads galvanized, umbra and peculiar from the file name and keeps uncommon apart from common", () => { expect(indexFrames({ "../a/galvanized.webp": "g", "../a/umbra.webp": "u", "../a/peculiar.webp": "p", "../a/uncommon.webp": "n", "../a/common.webp": "c" })).toEqual({ galvanized: "g", umbra: "u", peculiar: "p", uncommon: "n", common: "c" }); });
+});
+describe("frameFor for Legendary", () => {
+  it("uses its own image when there is one, otherwise the Primed one, and nothing for other qualities", () => {
+    expect(frameFor("legendary", false, { primed: "p" })).toEqual({ key: "primed", url: "p" }); expect(frameFor("legendary", false, { legendary: "l", primed: "p" })).toEqual({ key: "legendary", url: "l" });
+    expect(frameFor("rare", false, { primed: "p" })).toBeNull(); expect(frameFor("legendary", false, {})).toBeNull(); expect(frameFor("legendary", false, { primed: "p", default: "d" })?.key).toBe("primed");
+  });
+});
 describe("frameFor", () => {
   const f = { rare: "R", primed: "P", default: "D" };
   it("prefers the Primed image for Primed mods, then the quality, then the default, else null", () => {

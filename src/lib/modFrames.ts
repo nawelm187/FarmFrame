@@ -1,7 +1,7 @@
 /** Optional official-looking card frames. Drop images into src/assets/modframes/ (see its LEEME.md); a quality with no image keeps the CSS frame. */
 export interface FrameCfg { mode: "overlay" | "slice"; slice: number; width: number }
 export const DEFAULT_CFG: FrameCfg = { mode: "overlay", slice: 40, width: 8 };
-export const FRAME_KEYS = ["common", "uncommon", "rare", "legendary", "amalgam", "archon", "riven", "other"] as const;
+export const FRAME_KEYS = ["common", "uncommon", "rare", "legendary", "amalgam", "archon", "riven", "galvanized", "umbra", "peculiar", "other"] as const;
 const num = (v: unknown, lo: number, hi: number, d: number) => (typeof v === "number" && Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d);
 const one = (o: unknown, base: FrameCfg): FrameCfg => { const r = (o && typeof o === "object" ? o : {}) as Record<string, unknown>; return { mode: r.mode === "slice" ? "slice" : r.mode === "overlay" ? "overlay" : base.mode, slice: num(r.slice, 1, 500, base.slice), width: num(r.width, 0, 60, base.width) }; };
 /** config.json: { "mode": "overlay" | "slice", "slice": 48, "width": 14, "tiers": { "rare": { "slice": 52 } } }. Anything invalid falls back to the default. */
@@ -21,9 +21,9 @@ export function indexFrames(files: Record<string, string>): Record<string, strin
   }
   return out;
 }
-/** Which image frames this card: its own quality, a Primed image for Primed mods, then the default, else null (the CSS frame). */
+/** Which image frames this card: a Primed image for Primed mods, its own quality, the Primed image for any Legendary mod without an image of its own (the wiki: Legendary mods have the platinum frame that Primed mods show), then the default, else null (the CSS frame). */
 export function frameFor(tier: string, primed: boolean, frames: Record<string, string>): { key: string; url: string } | null {
-  for (const k of [primed ? "primed" : "", tier, "default"]) if (k && frames[k]) return { key: k, url: frames[k] };
+  for (const k of [primed ? "primed" : "", tier, tier === "legendary" ? "primed" : "", "default"]) if (k && frames[k]) return { key: k, url: frames[k] };
   return null;
 }
 /** CSS classes a framed card gets. */
